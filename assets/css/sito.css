@@ -1,0 +1,25 @@
+/* Recensioni: come il widget di Selly (impostazioni lette il 5 e il 7 dicembre 2026:
+   masonry, Roboto, stelle #ffbc00, schede bianche, bordo #f2f4f7, testi #2a3135 e #667085, avatar #99a2b4) */
+.recensioni { font-family: Roboto, sans-serif; padding: 24px 0; }
+.rec-griglia { columns: 4 240px; column-gap: 20px; }
+.rec-scheda { break-inside: avoid; margin: 0 0 20px; padding: 24px 18px 18px; background: #fff; border: 1px solid #f2f4f7;
+  border-radius: 12px; box-shadow: 0 2px 8px rgba(16, 24, 40, .12); color: #2a3135; text-align: left; }
+.rec-su { display: flex; align-items: center; gap: 6px; margin-bottom: 18px; }
+.rec-voto { color: #ffbc00; font-size: 20px; font-weight: 700; }
+.rec-stelle { color: #ffbc00; font-size: 20px; letter-spacing: 1px; line-height: 1; }
+.rec-data { margin-left: auto; color: #667085; font-size: 12px; }
+.rec-testo { margin: 0; font-size: 14px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.rec-testo.aperto { display: block; }
+.rec-testo:empty { min-height: 60px; }
+.rec-piu { margin: 4px 0 0; padding: 0; border: 0; background: none; color: #155eef; font: inherit; font-size: 14px; cursor: pointer; }
+.rec-giu { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
+.rec-avatar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%;
+  background: #99a2b4; color: #fff; font-size: 12px; font-weight: 700; flex: none; }
+.rec-nome { color: #667085; font-size: 13px; }
+.rec-g { margin-left: auto; width: 20px; height: 20px; }
+.rec-altro { display: block; margin: 8px auto 0; padding: 6px 12px; border: 0; background: none; color: #2a3135;
+  font: 700 14px Roboto, sans-serif; cursor: pointer; }
+@media (max-width: 600px) { .rec-griglia { columns: 1; } }
+
+/* Sezione col pulsante del telefono: su Selly è «sticky top» (resta in alto quando si scorre) */
+#section-3PQj5cJnhS { position: sticky; top: 0; z-index: 99; }
