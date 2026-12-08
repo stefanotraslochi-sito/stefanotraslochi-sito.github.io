@@ -1,0 +1,128 @@
+/* Fumetto WhatsApp in basso a sinistra: rifatto uguale al widget di Selly di oggi (letto sul sito vero martedì 8 dicembre 2026:
+   stili calcolati e regole CSS del widget, foto in «foto prove/whatsapp»). Sta dentro uno shadow root (come quello di Selly),
+   così gli stili della pagina non lo toccano e lui non tocca la pagina. Il codice è nostro: assets/js/whatsapp.js. */
+:host {
+  all: initial;
+  --wa-colore: #128C7E;
+  --wa-colore-scuro: #00594b;
+  --wa-messaggio-inviato: #DEF9C7;
+  --wa-testo: #101828;
+  --wa-testo-benvenuto: #344054;
+  --wa-font: Roboto, Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+img { max-width: 100%; }
+button { padding: 0; border: 0; border-radius: 0; font-family: inherit; font-style: inherit; font-variant: inherit; line-height: 1; text-transform: none; cursor: pointer; appearance: button; touch-action: manipulation; }
+input, textarea { font-family: inherit; line-height: normal; margin: 0; touch-action: manipulation; }
+textarea { overflow: auto; height: auto; font: inherit; color: inherit; }
+textarea::placeholder { padding-left: 2px; }
+form { margin: 0; font: inherit; color: inherit; }
+
+/* contenitore */
+.wa { position: fixed; left: 20px; bottom: 20px; padding-bottom: 70px; color: var(--wa-testo); font-family: var(--wa-font); font-size: 16px; z-index: 99999999 !important; }
+.wa.aperto { min-width: min(340px, 100%); isolation: isolate; }
+@media (max-width: 360px) { .wa.aperto { min-width: 310px !important; } }
+@media (max-width: 350px) { .wa.aperto { min-width: 280px !important; } }
+@media (max-width: 330px) { .wa.aperto { min-width: 250px !important; } }
+@media (max-width: 300px) { .wa.aperto { min-width: 220px !important; } }
+@media (max-width: 280px) { .wa.aperto { min-width: 200px !important; } }
+@media (max-width: 250px) { .wa.aperto { min-width: 180px !important; } }
+/* telefono vero: Selly apre la finestra quasi a tutto schermo e nasconde il tondo */
+.wa.telefono.aperto { min-width: 0; max-width: 100%; inset: 10% 4% 2%; padding-bottom: 1px; }
+
+/* fumetto chiuso */
+.prompt { animation: wa-comparsa .25s ease; display: flex; flex-direction: column; align-items: flex-end; margin: 0 0 8px; max-width: 317px; position: relative; }
+.prompt-bolla { box-shadow: rgba(0, 0, 0, .24) 0 8px 20px 0; position: relative; background: #fff; border-radius: 8px; cursor: pointer; display: flex; flex-direction: row; justify-content: space-between; min-width: 301px; min-height: 72px; padding: 12px; z-index: 99999; }
+.prompt-testo { font-size: 16px; line-height: 24px; max-width: 248px; color: var(--wa-testo-benvenuto); }
+.prompt-testo::after { content: ""; width: 20px; height: 20px; position: absolute; bottom: -6px; left: 18px; background: #fff; border-radius: 4px; z-index: -1; transform: rotate(45deg); }
+.prompt-chiudi { height: 20px; padding: 3px; background-color: transparent; }
+.prompt-chiudi svg { fill: #000; width: 10px; height: 10px; display: block; }
+@media (max-width: 330px) { .prompt-bolla { min-width: 288px !important; } }
+@media (max-width: 300px) { .prompt-bolla { max-width: 270px !important; } }
+@media (max-width: 280px) { .prompt-bolla { max-width: 240px !important; } }
+@media (max-width: 250px) { .prompt-bolla { max-width: 210px !important; } }
+
+/* tondo */
+.tondo { display: block; position: fixed; left: 20px; bottom: 20px; width: 58px; height: 58px; border-radius: 50%; border: none; color: #fff; background: var(--wa-colore); z-index: 3; transition: .2s ease-in-out; cursor: pointer; }
+.tondo:focus { outline: none; box-shadow: rgba(0, 0, 0, .2) 0 10px 20px; }
+.tondo:hover { box-shadow: rgba(0, 0, 0, .38) 0 4px 12px; transition: .25s ease-in-out; filter: brightness(125%); }
+.tondo .icona { display: flex; justify-content: center; align-items: center; position: absolute; inset: 0; margin: auto; }
+.tondo svg { display: block; }
+
+/* finestra aperta */
+.finestra { position: relative; display: flex; flex-direction: column; z-index: 4; height: 83vh; width: 340px; max-height: 625px; background-color: #fff; border-radius: 12px; box-shadow: rgba(0, 0, 0, .2) 0 10px 20px; transition: 300ms; }
+.wa.telefono .finestra { height: 100vh !important; max-height: 100%; max-width: 100%; width: auto !important; }
+.testa { position: relative; display: flex; flex-direction: row; justify-content: space-between; align-items: center; padding: 12px; min-height: 52px; border-radius: 12px 12px 0 0; text-align: center; background: linear-gradient(270deg, var(--wa-colore) 0%, var(--wa-colore-scuro) 100%); }
+.testa-cornice { position: absolute; left: 12px; top: 12px; width: 46px; height: 48px; border: 2px solid var(--wa-colore); border-radius: 200px; }
+.avatar { display: block; background-color: #fff; border-radius: 200px; margin-top: 2px; object-fit: cover; }
+.avatar-testa { width: 46px; height: 46px; }
+.avatar-msg { width: 32px; height: 32px; flex: none; }
+.testa-titolo { color: #fff; font-size: 16px; }
+.testa-chiudi { margin: 0; height: 28px; width: 43.375px; display: flex; align-items: center; justify-content: center; padding: 4px 11.7px; border-radius: 4px; background: transparent; }
+.testa-chiudi:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.testa-chiudi svg { display: block; flex: none; }
+
+.corpo { position: relative; display: flex; flex-direction: column; justify-content: flex-start; flex: 1 1 0%; min-height: 0; padding: 0 0 20px; overflow: hidden auto; background-color: #fff; border-radius: 0 0 6px 6px; }
+.sotto-titolo { display: flex; align-items: start; margin-top: 14px; margin-left: 10px; }
+.bolla-ricevuta { color: var(--wa-testo); font-size: 14px; line-height: 20px; margin: 0 0 16px 10px; text-align: left; padding: 10px 14px; align-self: flex-start; position: relative; white-space: pre-wrap; overflow-wrap: break-word; width: 76%; animation: wa-cresci .2s ease forwards; }
+.bolla-ricevuta::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; z-index: -1; background-color: #fff; border-radius: 0 8px 8px; transform-origin: left bottom; animation: wa-cresci .4s ease forwards; }
+
+.vista { margin-left: 42px; }
+.modulo-box { position: relative; z-index: 3; display: flex; flex-direction: column; align-self: center; width: 83%; margin-left: 12px; padding: 0 14px; border-radius: 0 8px 8px; transform: scale(0); transform-origin: right bottom; animation: wa-cresci .2s ease .2s forwards; }
+.modulo-box::after { content: ""; position: absolute; right: 0; top: 0; width: 100%; height: 100%; z-index: -1; background-color: #fff; border: 1px solid #eaecf0; border-radius: 0 8px 8px; transform-origin: right bottom; animation: wa-cresci .4s ease .2s alternate forwards; }
+.campo { position: relative; margin: 10px 0; border: 1px solid #d0d5dd; border-radius: 8px; opacity: 0; animation: wa-dissolvi .3s linear .3s forwards; }
+.campo input, .campo textarea { display: block; resize: none; font-family: var(--wa-font); background: none; border: 0; color: #111828; font-size: 14px; outline: none; position: relative; width: 100%; z-index: 1; line-height: 20px; padding: 8px; }
+.campo textarea { display: inline-block; }   /* come Selly: resta lo spazio di 4 px sotto la riga di testo (riquadro alto 102 px) */
+.campo .iti { display: inline-block; width: calc(100% - 6px); }
+.campo .iti input { padding: 8px 6px 8px 52px; }
+.campo-errore { position: absolute; top: .4em; right: 0; z-index: 1; padding: 5px; background: #fff; color: #e73e51; font-weight: 600; font-size: 12px; }
+.trappola { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+/* casella dei telefoni: tendina dentro il modulo, come Selly (intl-tel-input 17.0.12) */
+.iti__flag { background-image: url(/assets/vendor/intl-tel-input/flags.png) !important; }
+.iti--container { z-index: 99999999 !important; top: 94px !important; left: 14px !important; }
+.iti--container ul { max-height: 180px !important; min-width: 220px !important; }
+.iti--container .iti__country-list { white-space: normal; }
+.iti__country { font-size: 14px; color: #111828; }   /* misurato su Selly: voci a 14 px, alte 46 px */
+
+.consenso { background-color: #fff; border-radius: 8px; padding: 12px 14px; margin: 12px 0 0 10px; width: 84%; }
+.consenso-riga { display: flex; align-items: flex-start; gap: 8px; width: 100%; font-size: 10px; line-height: 1.6; letter-spacing: .2px; }
+.casella { position: relative; flex-shrink: 0; width: 15px; height: 15px; margin-top: 2px; }
+.casella input { position: absolute; inset: 0; width: 15px; height: 15px; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.casella svg { display: block; width: 15px; height: 15px; border: 2px solid rgba(0, 0, 0, .6); border-radius: 1.875px; background: #fff; transition: background-color 180ms, border-color 180ms; }
+.casella svg path { fill: none; stroke: #fff; stroke-width: 3px; stroke-dasharray: 30; stroke-dashoffset: 30; transition: stroke-dashoffset 90ms linear; }
+.casella input:checked + svg { background: var(--wa-colore); border-color: var(--wa-colore); }
+.casella input:checked + svg path { stroke-dashoffset: 0; }
+.casella input:focus-visible + svg { outline: 2px solid var(--wa-colore); outline-offset: 2px; }
+/* iPhone: Selly mostra la casella tonda (stile iOS) */
+.wa.ios .casella svg { border-radius: 50%; }
+.consenso-testo { flex: 1 1 0%; margin: 0; color: var(--wa-testo); overflow-wrap: break-word; font-weight: 400; -webkit-font-smoothing: antialiased; }
+
+.invio { text-align: center; z-index: 0; margin: 12px 0 0 12px; width: 84%; }
+.btn { display: inline-block; color: #fff; transition: .2s ease-in-out; font-weight: 500; font-size: 14px; }
+.btn-invia { padding: 5px 35px; min-width: 104px; height: 44px; border: 1px; border-radius: 8px; background: var(--wa-colore); cursor: pointer; }
+.btn-invia:hover, .btn-invia:focus, .btn-invia:active { outline: none; background: var(--wa-colore); }
+.btn-invia:disabled, .btn-invia:disabled:hover { background: #788b94; cursor: not-allowed; }
+.btn-invia .cta { display: flex; align-items: center; font-size: 16px; line-height: 16px; }
+.btn-invia .cta span { margin-right: 5px; }
+
+/* dopo «Invia»: il messaggio mandato, la rotella, la conferma o l'errore (come Selly) */
+.progresso { display: flex; flex-direction: column; }
+.bolla-inviata { color: var(--wa-testo); font-size: 14px; line-height: 1.5; text-align: left; margin: 0 16px 0 0; border-radius: 8px 0 8px 8px; align-self: flex-end; position: relative; padding: 10px 14px; width: 84%; background-color: var(--wa-messaggio-inviato); transform-origin: right bottom; animation: wa-cresci .2s ease forwards; }
+.bolla-inviata * { word-break: break-word; white-space: pre-wrap; }
+.stato-invio { display: flex; align-self: flex-end; justify-content: center; align-items: center; margin: 5px 16px 5px 0; }
+.rotella { border-top: 3px solid var(--wa-colore); border-radius: 50%; width: 20px; height: 20px; animation: wa-gira .5s linear infinite; }
+.errore-invio { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid rgba(231, 62, 81, .24); border-radius: 8px; background-color: rgba(231, 62, 81, .08); color: #e73e51; text-align: left; font-size: 13px; line-height: 1.4; word-break: break-word; align-self: flex-end; width: 84%; margin: 8px 16px 4px 0; }
+.errore-invio a { color: #e73e51; font-weight: 700; }
+.errore-icona { display: flex; align-items: center; flex-shrink: 0; height: 18px; }
+.btn-riprova { align-self: flex-end; width: auto; min-width: 0; height: 36px; margin: 4px 16px 8px 0; padding: 8px 18px; border-radius: 8px; border: none; background-color: rgba(24, 139, 246, .1); color: var(--wa-colore); font-weight: 500; font-size: 14px; }
+.btn-riprova:hover, .btn-riprova:focus { outline: none; background-color: rgba(24, 139, 246, .2); }
+.spunta { display: flex; justify-content: center; align-items: center; border-radius: 50%; width: 32px; height: 32px; position: relative; flex: none; margin-top: 2px; background-color: #12b76a; }
+.spunta svg { width: 60%; height: 60%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.conferma-titolo { font-size: 16px; font-weight: 400; line-height: 24px; color: var(--wa-testo); }
+.conferma-sotto { font-size: 12px; font-weight: 400; line-height: 18px; color: var(--wa-testo); }
+
+@keyframes wa-comparsa { 0% { transform: scale(.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes wa-cresci { 0% { transform: scale(.1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+@keyframes wa-dissolvi { 0% { opacity: 0; } 25% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes wa-gira { to { transform: rotate(360deg); } }
