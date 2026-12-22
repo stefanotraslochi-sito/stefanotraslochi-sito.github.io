@@ -33,3 +33,10 @@
 
 /* Modulo su telefono e tablet: Selly toglie i 30px vuoti in alto (visto martedi 22 dicembre 2026) */
 @media (pointer: coarse) { .modulo-richiesta #_builder-form { padding-top: 0 !important; } }
+
+/* Orario del modulo: tendina con le misure degli altri campi e la freccia a destra */
+#_builder-form select.scelta-orario { padding: 8px 44px 8px 20px !important; cursor: pointer; text-overflow: ellipsis;
+  background-color: #fff !important; color: #2c3345 !important; border: 1px solid #acacac !important; border-radius: 5px !important;
+  font-family: Inter; font-size: 12px; font-weight: 300;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c8c8c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 16px center !important; background-size: 18px !important; }
