@@ -1,25 +1,35 @@
-/* Recensioni: come il widget di Selly (impostazioni lette il 5 e il 7 dicembre 2026:
-   masonry, Roboto, stelle #ffbc00, schede bianche, bordo #f2f4f7, testi #2a3135 e #667085, avatar #99a2b4) */
-.recensioni { font-family: Roboto, sans-serif; padding: 24px 0; }
-.rec-griglia { columns: 4 240px; column-gap: 20px; }
-.rec-scheda { break-inside: avoid; margin: 0 0 20px; padding: 24px 18px 18px; background: #fff; border: 1px solid #f2f4f7;
-  border-radius: 12px; box-shadow: 0 2px 8px rgba(16, 24, 40, .12); color: #2a3135; text-align: left; }
-.rec-su { display: flex; align-items: center; gap: 6px; margin-bottom: 18px; }
-.rec-voto { color: #ffbc00; font-size: 20px; font-weight: 700; }
-.rec-stelle { color: #ffbc00; font-size: 20px; letter-spacing: 1px; line-height: 1; }
-.rec-data { margin-left: auto; color: #667085; font-size: 12px; }
-.rec-testo { margin: 0; font-size: 14px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
-.rec-testo.aperto { display: block; }
-.rec-testo:empty { min-height: 60px; }
-.rec-piu { margin: 4px 0 0; padding: 0; border: 0; background: none; color: #155eef; font: inherit; font-size: 14px; cursor: pointer; }
-.rec-giu { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
-.rec-avatar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%;
-  background: #99a2b4; color: #fff; font-size: 12px; font-weight: 700; flex: none; }
-.rec-nome { color: #667085; font-size: 13px; }
-.rec-g { margin-left: auto; width: 20px; height: 20px; }
-.rec-altro { display: block; margin: 8px auto 0; padding: 6px 12px; border: 0; background: none; color: #2a3135;
-  font: 700 14px Roboto, sans-serif; cursor: pointer; }
-@media (max-width: 600px) { .rec-griglia { columns: 1; } }
+/* Recensioni: come il widget di Selly. Misure lette dal widget vero martedi 22 dicembre 2026.
+   Le colonne dipendono dalla larghezza del blocco, non dello schermo (su Selly era un iframe). */
+.recensioni { container-type: inline-size; font-family: Roboto, sans-serif; font-size: 14px; font-weight: 400; line-height: 1.8;
+  text-align: left; padding-bottom: 5px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.recensioni * { box-sizing: border-box; }
+.rec-griglia { padding: 60px 50px 20px; column-count: 1; column-gap: 18px; }
+.rec-scheda { break-inside: avoid; display: flex; flex-direction: column; justify-content: space-between; min-height: 180px;
+  margin: 0 0 18px; padding: 20px 18px 16px; background: #fff; border: 1px solid #f2f4f7; border-radius: 14px;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, .1); }
+.rec-su { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.rec-voto { display: flex; align-items: center; gap: 6px; color: #ffbc00; font-size: 21px; font-weight: 700; }
+.rec-stelle { display: flex; gap: 2px; }
+.rec-stelle svg { display: block; width: 16px; height: 16px; fill: currentColor; }
+.rec-data { color: #667085; font-size: 12.25px; white-space: nowrap; }
+.rec-testo { min-height: 48px; margin-bottom: 16px; color: #2a3135; font-size: 12.6px; }
+.rec-piu { margin-left: 8px; color: #2563eb; cursor: pointer; }
+.rec-giu { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.rec-avatar { display: flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 50%;
+  background: #99a2b4; color: #fff; font-size: 12.25px; font-weight: 700; }
+.rec-nome { max-width: 300px; overflow: hidden; color: #667085; font-size: 12.25px; text-overflow: ellipsis; white-space: nowrap; }
+.rec-g { align-self: flex-start; width: 18px; height: 18px; margin: 1px 0 0 auto; }
+.rec-altro { display: block; width: max-content; margin: 5px auto; color: #2a3135; font-weight: 700; cursor: pointer; }
+.rec-altro[hidden] { display: none; }
+.rec-altro:hover { opacity: .8; }
+@container (min-width: 768.1px) { .rec-griglia { column-count: 2; } .rec-nome { max-width: 70px; } }
+@container (min-width: 1100.1px) { .rec-griglia { column-count: 4; } .rec-nome { max-width: 150px; } }
 
-/* Sezione col pulsante del telefono: su Selly è «sticky top» (resta in alto quando si scorre) */
+/* Pulsante del telefono: come su Selly, in cima gia' all'apertura e fermo in alto quando si scorre.
+   La variabile e' la sua altezza: chi salta al modulo si ferma sotto il pulsante. */
 #section-3PQj5cJnhS { position: sticky; top: 0; z-index: 99; }
+:root:has(#section-3PQj5cJnhS) { --sticky-header-height: 127px; }
+@media (max-width: 480px) { :root:has(#section-3PQj5cJnhS) { --sticky-header-height: 121px; } }
+
+/* Modulo su telefono e tablet: Selly toglie i 30px vuoti in alto (visto martedi 22 dicembre 2026) */
+@media (pointer: coarse) { .modulo-richiesta #_builder-form { padding-top: 0 !important; } }
