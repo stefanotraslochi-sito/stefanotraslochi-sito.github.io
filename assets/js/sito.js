@@ -68,8 +68,8 @@
   if (bott && meta) bott.addEventListener('click', function () { meta.scrollIntoView({ behavior: 'smooth' }); });
 
   // 5. Modulo di richiesta: invio con EmailJS (API REST), poi pagina di ringraziamento
-  // Provenienza: gli stessi nomi e le stesse regole di Selly («Session source», guida HighLevel 48001219997),
-  // lette dall'indirizzo e dal sito di partenza. Non si salva niente nel browser.
+  // Provenienza in parole semplici (Simone, martedì 22 dicembre 2026). Le regole sono quelle di Selly («Session source»,
+  // guida HighLevel 48001219997), più la scheda Google, lette dall'indirizzo e dal sito di partenza. Non si salva niente nel browser.
   function provenienza() {
     var q = new URLSearchParams(window.location.search);
     var fonte = (q.get('utm_source') || '').toLowerCase();
@@ -77,13 +77,17 @@
     var da = '';
     try { da = new URL(document.referrer).hostname; } catch (e) { /* nessun sito di partenza */ }
     if (da === window.location.hostname) da = '';
-    if (fonte.indexOf('adwords') >= 0 || ['gclid', 'wbraid', 'gbraid', 'msclkid'].some(function (k) { return q.has(k); })) return 'Paid Search';
-    if (utm && /(^|\.)google\.[a-z.]+$/.test(da)) return 'Paid Search';
-    if (/(fb|linkedin|twitter|reddit)_ad/.test(fonte) || q.has('ctwa_clid')) return 'Paid Social';
-    if (q.has('fbclid') || /(^|\.)(facebook|instagram|threads|linkedin|twitter|x|tiktok|youtube|pinterest|reddit)\.com$|^t\.co$/.test(da)) return 'Social Media';
-    if (/(^|\.)(google|yahoo|bing|duckduckgo)\.[a-z.]+$/.test(da)) return 'Organic Search';
-    if (da) return 'Referral';
-    return utm ? 'Others' : 'Direct Traffic';
+    if (['gclid', 'wbraid', 'gbraid'].some(function (k) { return q.has(k); })) return 'Annuncio Google';
+    if (q.has('msclkid')) return 'Annuncio Bing';
+    // prima della regola «utm + arrivo da google», che darebbe la scheda per un annuncio
+    if (/scheda[\s+]+google/.test(fonte)) return 'Scheda Google';
+    if (fonte.indexOf('adwords') >= 0 || (utm && /(^|\.)google\.[a-z.]+$/.test(da))) return 'Annuncio Google';
+    if (/(fb|linkedin|twitter|reddit)_ad/.test(fonte) || q.has('ctwa_clid')) return 'Annuncio sui social';
+    if (q.has('fbclid') || /(^|\.)(facebook|instagram|threads|linkedin|twitter|x|tiktok|youtube|pinterest|reddit)\.com$|^t\.co$/.test(da)) return 'Social';
+    var motore = /(^|\.)(google|yahoo|bing|duckduckgo)\.[a-z.]+$/.exec(da);
+    if (motore) return 'Ricerca ' + { google: 'Google', yahoo: 'Yahoo', bing: 'Bing', duckduckgo: 'DuckDuckGo' }[motore[2]];
+    if (da) return 'Altro sito: ' + da.replace(/^www\./, '');
+    return utm ? 'Altro link' : 'Diretto (non si sa da dove)';
   }
 
   var cfg = (window.SITO && window.SITO.emailjs) || {};
