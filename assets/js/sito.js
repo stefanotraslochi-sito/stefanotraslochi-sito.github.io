@@ -111,50 +111,63 @@
 
   // 6. Recensioni (ricreate dal widget di Selly: masonry, 8 alla volta, «Carica altro», data, icona Google)
   var MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
-  function data(iso) { var d = new Date(iso); return MESI[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+  function data(iso) { var d = new Date(iso); return MESI[d.getMonth()] + ' ' + ('0' + d.getDate()).slice(-2) + ', ' + d.getFullYear(); }
   function iniziali(n) { return n.split(/\s+/).filter(Boolean).slice(0, 2).map(function (p) { return p.charAt(0).toUpperCase(); }).join(''); }
   function el(tag, cls, testo) { var e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; }
+  var STELLA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3.686 15.004c-.215 0-.425-.066-.6-.19-.34-.24-.49-.667-.383-1.068l1.164-4.243L.38 6.74c-.33-.255-.46-.69-.33-1.084.132-.396.495-.67.913-.69l4.485-.227 1.6-4.1C7.206.252 7.58 0 8 0c.417 0 .792.253.948.64l1.607 4.1 4.484.227c.417.02.78.293.914.69.13.394 0 .827-.328 1.084L12.14 9.5l1.165 4.242c.108.4-.045.827-.384 1.067-.34.242-.795.254-1.15.03l-3.766-2.4-3.766 2.4c-.164.106-.356.163-.552.164z"/></svg>';
+  var TAGLIO = 150; // come Selly: primi 150 caratteri, poi «... Più»
+  function comando(e, fai) {
+    e.tabIndex = 0;
+    e.setAttribute('role', 'button');
+    e.addEventListener('click', fai);
+    e.addEventListener('keydown', function (k) { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); fai(); } });
+  }
   var contenitori = document.querySelectorAll('[data-recensioni]');
   if (contenitori.length) {
     fetch('/assets/data/recensioni.json').then(function (r) { return r.json(); }).then(function (lista) {
       contenitori.forEach(function (box) {
         var griglia = el('div', 'rec-griglia');
-        var altro = el('button', 'rec-altro', 'Carica altro');
-        altro.type = 'button';
+        var altro = el('div', 'rec-altro', 'Carica altro');
         var mostrate = 0;
         function scheda(r) {
           var c = el('div', 'rec-scheda');
           var su = el('div', 'rec-su');
-          var voto = el('span', 'rec-voto', String(r.stelle));
-          var stelle = el('span', 'rec-stelle', '★★★★★'.slice(0, r.stelle));
+          var voto = el('div', 'rec-voto', String(r.stelle));
+          var stelle = el('span', 'rec-stelle');
+          stelle.innerHTML = STELLA.repeat(r.stelle);
+          stelle.setAttribute('role', 'img');
           stelle.setAttribute('aria-label', r.stelle + ' stelle su 5');
-          su.appendChild(voto); su.appendChild(stelle); su.appendChild(el('span', 'rec-data', data(r.data)));
+          voto.appendChild(stelle);
+          su.appendChild(voto); su.appendChild(el('span', 'rec-data', data(r.data)));
           c.appendChild(su);
-          var testo = el('p', 'rec-testo', r.testo);
+          var testo = el('div', 'rec-testo', r.testo);
           c.appendChild(testo);
-          var piu = el('button', 'rec-piu', 'Più');
-          piu.type = 'button'; piu.hidden = true;
-          piu.addEventListener('click', function () {
-            var aperto = testo.classList.toggle('aperto');
-            piu.textContent = aperto ? 'Meno' : 'Più';
-          });
-          c.appendChild(piu);
+          if (r.testo.length > TAGLIO) {
+            var frase = document.createTextNode(''), piu = el('span', 'rec-piu'), aperto = true;
+            var cambia = function () {
+              aperto = !aperto;
+              frase.data = (aperto ? r.testo : r.testo.slice(0, TAGLIO) + '...') + ' ';
+              piu.textContent = aperto ? 'Meno' : 'Più';
+            };
+            testo.textContent = '';
+            testo.appendChild(frase); testo.appendChild(piu);
+            comando(piu, cambia);
+            cambia();
+          }
           var giu = el('div', 'rec-giu');
           giu.appendChild(el('span', 'rec-avatar', iniziali(r.nome)));
           giu.appendChild(el('span', 'rec-nome', r.nome));
-          var g = el('img', 'rec-g'); g.src = '/assets/img/google-icon.svg'; g.alt = 'Google'; g.width = 20; g.height = 20;
+          var g = el('img', 'rec-g'); g.src = '/assets/img/google-icon.svg'; g.alt = 'Google'; g.width = 18; g.height = 18;
           giu.appendChild(g);
           c.appendChild(giu);
-          return { c: c, testo: testo, piu: piu };
+          return c;
         }
         function carica() {
-          var nuove = lista.slice(mostrate, mostrate + 8).map(scheda);
-          nuove.forEach(function (n) { griglia.appendChild(n.c); });
-          nuove.forEach(function (n) { if (n.testo.scrollHeight > n.testo.clientHeight + 2) n.piu.hidden = false; });
-          mostrate += nuove.length;
+          lista.slice(mostrate, mostrate + 8).forEach(function (r) { griglia.appendChild(scheda(r)); });
+          mostrate += 8;
           altro.hidden = mostrate >= lista.length;
         }
-        altro.addEventListener('click', carica);
+        comando(altro, carica);
         box.appendChild(griglia);
         box.appendChild(altro);
         carica();
