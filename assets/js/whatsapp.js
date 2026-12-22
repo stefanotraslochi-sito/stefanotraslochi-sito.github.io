@@ -282,8 +282,12 @@
       console.error('EmailJS non configurato (assets/js/config.js)');
       return new Promise(function (ok, no) { setTimeout(no, 600); });
     }
-    // Un solo modello per il modulo e per il fumetto (Simone, martedì 8 dicembre 2026): il messaggio va nella riga «Provenienza» ({{pagina}}).
-    var params = { full_name: d.full_name, phone: d.phone, email: d.email, pagina: 'Fumetto WhatsApp: ' + d.messaggio, orario: 'non chiesto (fumetto WhatsApp)', consenso: '' };
+    // Un solo modello per il modulo e per il fumetto (Simone, martedì 8 dicembre 2026): nella riga «Provenienza» ({{pagina}}) vanno
+    // il fumetto, da dove arriva la persona (stessa regola del modulo, in sito.js) e il messaggio (Simone, martedì 22 dicembre 2026).
+    // Se sito.js non si è caricato, la mail parte lo stesso, senza la parte «da dove».
+    var da = window.SITO.provenienza ? window.SITO.provenienza() : '';
+    if (da) da = (da.indexOf('Diretto') === 0 ? ', ' : ', da ') + da;
+    var params = { full_name: d.full_name, phone: d.phone, email: d.email, pagina: 'Fumetto WhatsApp' + da + '. Messaggio: ' + d.messaggio, orario: 'non chiesto (fumetto WhatsApp)', consenso: '' };
     return fetch('https://api.emailjs.com/api/v1.0/email/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

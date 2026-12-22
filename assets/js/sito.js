@@ -89,6 +89,8 @@
     if (da) return 'Altro sito: ' + da.replace(/^www\./, '');
     return utm ? 'Altro link' : 'Diretto (non si sa da dove)';
   }
+  window.SITO = window.SITO || {};
+  window.SITO.provenienza = provenienza; // la usa anche il fumetto (whatsapp.js): la regola resta una sola
 
   var cfg = (window.SITO && window.SITO.emailjs) || {};
   document.querySelectorAll('form.modulo-richiesta').forEach(function (form) {
