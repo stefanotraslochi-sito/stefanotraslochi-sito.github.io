@@ -68,6 +68,24 @@
   if (bott && meta) bott.addEventListener('click', function () { meta.scrollIntoView({ behavior: 'smooth' }); });
 
   // 5. Modulo di richiesta: invio con EmailJS (API REST), poi pagina di ringraziamento
+  // Provenienza: gli stessi nomi e le stesse regole di Selly («Session source», guida HighLevel 48001219997),
+  // lette dall'indirizzo e dal sito di partenza. Non si salva niente nel browser.
+  function provenienza() {
+    var q = new URLSearchParams(window.location.search);
+    var fonte = (q.get('utm_source') || '').toLowerCase();
+    var utm = q.has('utm_source') || q.has('utm_medium') || q.has('utm_campaign');
+    var da = '';
+    try { da = new URL(document.referrer).hostname; } catch (e) { /* nessun sito di partenza */ }
+    if (da === window.location.hostname) da = '';
+    if (fonte.indexOf('adwords') >= 0 || ['gclid', 'wbraid', 'gbraid', 'msclkid'].some(function (k) { return q.has(k); })) return 'Paid Search';
+    if (utm && /(^|\.)google\.[a-z.]+$/.test(da)) return 'Paid Search';
+    if (/(fb|linkedin|twitter|reddit)_ad/.test(fonte) || q.has('ctwa_clid')) return 'Paid Social';
+    if (q.has('fbclid') || /(^|\.)(facebook|instagram|threads|linkedin|twitter|x|tiktok|youtube|pinterest|reddit)\.com$|^t\.co$/.test(da)) return 'Social Media';
+    if (/(^|\.)(google|yahoo|bing|duckduckgo)\.[a-z.]+$/.test(da)) return 'Organic Search';
+    if (da) return 'Referral';
+    return utm ? 'Others' : 'Direct Traffic';
+  }
+
   var cfg = (window.SITO && window.SITO.emailjs) || {};
   document.querySelectorAll('form.modulo-richiesta').forEach(function (form) {
     var errore = form.querySelector('.modulo-errore');
@@ -84,15 +102,15 @@
       if (!form.checkValidity()) { form.reportValidity(); return; }
       // trappola per i robot: se il campo nascosto è pieno, non si manda niente
       if (form.elements.sito_web && form.elements.sito_web.value) { window.location.href = window.SITO.paginaGrazie; return; }
-      var orario = form.querySelector('textarea');
+      var orario = form.querySelector('.scelta-orario');
       var consenso = form.querySelector('input[name="terms_and_conditions"]');
       var dati = {
         full_name: form.elements.full_name.value.trim(),
         phone: form.elements.phone.value.trim(),
         email: form.elements.email.value.trim(),
-        orario: orario ? orario.value.trim() : '',
+        orario: orario ? orario.value : '',
         consenso: consenso && consenso.checked ? 'Sì' : 'No',
-        pagina: window.location.pathname + window.location.search,
+        pagina: provenienza(), // riga «Provenienza» della mail
         data: new Date().toLocaleString('it-IT', { timeZone: 'Europe/Rome' })
       };
       if (!cfg.publicKey || !cfg.serviceId || !cfg.templateId) { console.error('EmailJS non configurato (assets/js/config.js)'); mostraErrore(); return; }

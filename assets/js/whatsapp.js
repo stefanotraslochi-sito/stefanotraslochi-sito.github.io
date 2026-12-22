@@ -283,7 +283,7 @@
       return new Promise(function (ok, no) { setTimeout(no, 600); });
     }
     // Un solo modello per il modulo e per il fumetto (Simone, martedì 8 dicembre 2026): il messaggio va nella riga «Provenienza» ({{pagina}}).
-    var params = { full_name: d.full_name, phone: d.phone, email: d.email, pagina: 'Fumetto WhatsApp: ' + d.messaggio, orario: '', consenso: '' };
+    var params = { full_name: d.full_name, phone: d.phone, email: d.email, pagina: 'Fumetto WhatsApp: ' + d.messaggio, orario: 'non chiesto (fumetto WhatsApp)', consenso: '' };
     return fetch('https://api.emailjs.com/api/v1.0/email/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
