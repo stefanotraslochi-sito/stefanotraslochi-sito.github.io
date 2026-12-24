@@ -25,7 +25,6 @@
     ritorno: 'Ben tornato {{name}}, come possiamo aiutarti oggi?',
     titolo: 'Come possiamo aiutarti?',
     sotto: 'Per avviare la chat compila il modulo qui in basso.\n\nGrazie!',
-    consenso: 'Inviando il messaggio accetti di ricevere la nostra risposta su WhatsApp.',
     orario: 'Orario in cui preferisci essere ricontattato/a',
     invia: 'Invia messaggio',
     ricevuto: 'Messaggio ricevuto!',
@@ -39,9 +38,12 @@
   };
   // Orario e spunta come nel modulo della pagina (Simone, giovedì 24 dicembre 2026). Le fasce sono quelle di FASCE in lavoro/costruisci.py:
   // se cambiano là, si cambiano anche qui. La spunta è facoltativa e parte vuota, come nel modulo.
+  // È l'unica: quella di Selly («Inviando il messaggio accetti…») l'ha tolta Simone lo stesso giorno. I puntini aprono il testo intero.
   var ORARI = ['Qualsiasi orario va bene', '07:30 - 09:00', '09:00 - 10:00', '10:00 - 11:00', '11:00 - 12:00', '12:00 - 13:00', '13:00 - 14:00',
     '14:00 - 15:00', '15:00 - 16:00', '16:00 - 17:00', '17:00 - 18:00', '18:00 - 19:00', '19:00 - 20:00'];
-  var PRIVACY_HTML = 'Confermo di aver letto l\'informativa contenuta nella <a href="https://www.iubenda.com/privacy-policy/93713323" target="_blank" rel="noopener noreferrer nofollow">Privacy Policy</a> e Acconsento al trattamento dei miei dati personali per l\'invio tramite email di comunicazioni informative e/o promozionali.';
+  var PRIVACY_HTML = 'Confermo di aver letto l\'informativa contenuta nella <a href="https://www.iubenda.com/privacy-policy/93713323" target="_blank" rel="noopener noreferrer nofollow">Privacy Policy</a>' +
+    '<button type="button" class="puntini" aria-expanded="false" aria-label="Leggi tutto il testo">…</button>' +
+    '<span class="resto" hidden> e Acconsento al trattamento dei miei dati personali per l\'invio tramite email di comunicazioni informative e/o promozionali.</span>';
   var ERRORE_HTML = 'Invio non riuscito. Chiamaci al <a href="tel:3208921103">320 892 1103</a>';
 
   // Telefono vero: stessa prova che fa Selly (i tablet no). Sul telefono la finestra si apre quasi a tutto schermo.
@@ -219,21 +221,17 @@
     var cons = el('div', 'consenso');
     var riga = el('div', 'consenso-riga');
     var cas = el('span', 'casella');
-    cas.innerHTML = '<input type="checkbox" checked aria-label="Casella di controllo del consenso" aria-labelledby="fumetto-consenso">' + SVG_SPUNTA_CASELLA;
+    cas.innerHTML = '<input type="checkbox" name="privacy">' + SVG_SPUNTA_CASELLA;
+    var spunta = cas.querySelector('input');
+    spunta.checked = privacy;
+    spunta.addEventListener('change', function () { privacy = spunta.checked; });
     riga.appendChild(cas);
-    var p = el('p', 'consenso-testo', T.consenso); p.id = 'fumetto-consenso';
+    var p = el('p', 'consenso-testo'); p.id = 'fumetto-privacy'; p.innerHTML = PRIVACY_HTML;
+    var resto = p.querySelector('.resto'), puntini = p.querySelector('.puntini');
+    spunta.setAttribute('aria-label', p.textContent.replace('…', ''));   // chi usa il lettore di schermo sente sempre il testo intero
+    puntini.addEventListener('click', function () { resto.hidden = false; puntini.parentNode.removeChild(puntini); });
     riga.appendChild(p);
     cons.appendChild(riga);
-    var riga2 = el('div', 'consenso-riga consenso-privacy');
-    var cas2 = el('span', 'casella');
-    cas2.innerHTML = '<input type="checkbox" name="privacy" aria-labelledby="fumetto-privacy">' + SVG_SPUNTA_CASELLA;
-    var spunta2 = cas2.querySelector('input');
-    spunta2.checked = privacy;
-    spunta2.addEventListener('change', function () { privacy = spunta2.checked; });
-    riga2.appendChild(cas2);
-    var p2 = el('p', 'consenso-testo'); p2.id = 'fumetto-privacy'; p2.innerHTML = PRIVACY_HTML;
-    riga2.appendChild(p2);
-    cons.appendChild(riga2);
     vista.appendChild(cons);
 
     var inv = el('div', 'invio');
@@ -244,8 +242,6 @@
     inv.appendChild(btn);
     vista.appendChild(inv);
 
-    var spunta = cas.querySelector('input');
-    spunta.addEventListener('change', function () { btn.disabled = !spunta.checked; });   // come Selly: senza consenso non si invia
     btn.addEventListener('click', function (e) { e.preventDefault(); invia(form); });
     form.addEventListener('submit', function (e) { e.preventDefault(); invia(form); });
 
