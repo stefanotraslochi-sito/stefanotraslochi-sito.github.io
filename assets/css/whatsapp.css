@@ -73,6 +73,10 @@ form { margin: 0; font: inherit; color: inherit; }
 .campo { position: relative; margin: 10px 0; border: 1px solid #d0d5dd; border-radius: 8px; opacity: 0; animation: wa-dissolvi .3s linear .3s forwards; }
 .campo input, .campo textarea { display: block; resize: none; font-family: var(--wa-font); background: none; border: 0; color: #111828; font-size: 14px; outline: none; position: relative; width: 100%; z-index: 1; line-height: 20px; padding: 8px; }
 .campo textarea { display: inline-block; }   /* come Selly: resta lo spazio di 4 px sotto la riga di testo (riquadro alto 102 px) */
+.campo select { display: block; box-sizing: border-box; width: 100%; height: 36px; padding: 8px 30px 8px 8px; font-family: var(--wa-font); font-size: 14px; line-height: 20px; color: #111828; border: 0; border-radius: 8px; outline: none; cursor: pointer; text-overflow: ellipsis; -webkit-appearance: none; appearance: none; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23667085' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E") no-repeat right 10px center; }
+.campo select.vuoto { color: #757575; }
+.campo select option { color: #111828; }
+.campo select:focus-visible { box-shadow: 0 0 0 2px var(--wa-colore); }
 .campo .iti { display: inline-block; width: calc(100% - 6px); }
 .campo .iti input { padding: 8px 6px 8px 52px; }
 .campo-errore { position: absolute; top: .4em; right: 0; z-index: 1; padding: 5px; background: #fff; color: #e73e51; font-weight: 600; font-size: 12px; }
@@ -87,6 +91,8 @@ form { margin: 0; font: inherit; color: inherit; }
 
 .consenso { background-color: #fff; border-radius: 8px; padding: 12px 14px; margin: 12px 0 0 10px; width: 84%; }
 .consenso-riga { display: flex; align-items: flex-start; gap: 8px; width: 100%; font-size: 10px; line-height: 1.6; letter-spacing: .2px; }
+.consenso-privacy { margin-top: 10px; }
+.consenso-testo a { color: #335dff; text-decoration: underline; }
 .casella { position: relative; flex-shrink: 0; width: 15px; height: 15px; margin-top: 2px; }
 .casella input { position: absolute; inset: 0; width: 15px; height: 15px; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
 .casella svg { display: block; width: 15px; height: 15px; border: 2px solid rgba(0, 0, 0, .6); border-radius: 1.875px; background: #fff; transition: background-color 180ms, border-color 180ms; }
