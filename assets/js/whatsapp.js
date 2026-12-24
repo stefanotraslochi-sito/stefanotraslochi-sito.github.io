@@ -26,6 +26,7 @@
     titolo: 'Come possiamo aiutarti?',
     sotto: 'Per avviare la chat compila il modulo qui in basso.\n\nGrazie!',
     consenso: 'Inviando il messaggio accetti di ricevere la nostra risposta su WhatsApp.',
+    orario: 'Orario in cui preferisci essere ricontattato/a',
     invia: 'Invia messaggio',
     ricevuto: 'Messaggio ricevuto!',
     risposta: 'Un consulente specializzato ti risponderà quanto prima.',
@@ -36,6 +37,11 @@
     chiudi: 'Seleziona per chiudere il widget della chat',
     chiudiMsg: 'Chiudi questo messaggio'
   };
+  // Orario e spunta come nel modulo della pagina (Simone, giovedì 24 dicembre 2026). Le fasce sono quelle di FASCE in lavoro/costruisci.py:
+  // se cambiano là, si cambiano anche qui. La spunta è facoltativa e parte vuota, come nel modulo.
+  var ORARI = ['Qualsiasi orario va bene', '07:30 - 09:00', '09:00 - 10:00', '10:00 - 11:00', '11:00 - 12:00', '12:00 - 13:00', '13:00 - 14:00',
+    '14:00 - 15:00', '15:00 - 16:00', '16:00 - 17:00', '17:00 - 18:00', '18:00 - 19:00', '19:00 - 20:00'];
+  var PRIVACY_HTML = 'Confermo di aver letto l\'informativa contenuta nella <a href="https://www.iubenda.com/privacy-policy/93713323" target="_blank" rel="noopener noreferrer nofollow">Privacy Policy</a> e Acconsento al trattamento dei miei dati personali per l\'invio tramite email di comunicazioni informative e/o promozionali.';
   var ERRORE_HTML = 'Invio non riuscito. Chiamaci al <a href="tel:3208921103">320 892 1103</a>';
 
   // Telefono vero: stessa prova che fa Selly (i tablet no). Sul telefono la finestra si apre quasi a tutto schermo.
@@ -60,7 +66,8 @@
 
   var host, root, wa, prompt, tondo, finestra, corpo, vista, iti = null, itiCaricato = null;
   var aperto = false, stato = 'inizio';
-  var valori = { full_name: '', phone: '', email: '', messaggio: '' };
+  var valori = { full_name: '', phone: '', email: '', orario: '', messaggio: '' };
+  var privacy = false;
   var campi = {};
 
   function caricaIti() {
@@ -176,6 +183,23 @@
     return box;
   }
 
+  function campoOrario() {
+    var box = el('div', 'campo campo-orario');
+    var sel = el('select');
+    sel.name = 'orario'; sel.setAttribute('aria-label', T.orario);
+    var vuota = el('option', null, T.orario); vuota.value = ''; sel.appendChild(vuota);
+    ORARI.forEach(function (o) { var v = el('option', null, o); v.value = o; sel.appendChild(v); });
+    sel.value = valori.orario || '';
+    sel.classList.toggle('vuoto', !sel.value);
+    box.appendChild(sel);
+    sel.addEventListener('change', function () {
+      sel.classList.toggle('vuoto', !sel.value);
+      var e = box.querySelector('.campo-errore'); if (e) box.removeChild(e);
+    });
+    campi.orario = { box: box, input: sel };
+    return box;
+  }
+
   function mostraModulo() {
     stato = 'inizio';
     vista.innerHTML = '';
@@ -187,6 +211,7 @@
     form.appendChild(campo('full_name', 'text', 'Nome'));
     form.appendChild(campo('phone', 'tel', 'Telefono'));
     form.appendChild(campo('email', 'email', 'Email'));
+    form.appendChild(campoOrario());
     form.appendChild(campo('messaggio', 'textarea', 'Messaggio'));
     mb.appendChild(form);
     vista.appendChild(mb);
@@ -199,6 +224,16 @@
     var p = el('p', 'consenso-testo', T.consenso); p.id = 'fumetto-consenso';
     riga.appendChild(p);
     cons.appendChild(riga);
+    var riga2 = el('div', 'consenso-riga consenso-privacy');
+    var cas2 = el('span', 'casella');
+    cas2.innerHTML = '<input type="checkbox" name="privacy" aria-labelledby="fumetto-privacy">' + SVG_SPUNTA_CASELLA;
+    var spunta2 = cas2.querySelector('input');
+    spunta2.checked = privacy;
+    spunta2.addEventListener('change', function () { privacy = spunta2.checked; });
+    riga2.appendChild(cas2);
+    var p2 = el('p', 'consenso-testo'); p2.id = 'fumetto-privacy'; p2.innerHTML = PRIVACY_HTML;
+    riga2.appendChild(p2);
+    cons.appendChild(riga2);
     vista.appendChild(cons);
 
     var inv = el('div', 'invio');
@@ -248,6 +283,7 @@
     if (!valori.full_name.trim()) { errore('full_name', T.obbligatorio); ok = false; }
     if (!telefonoValido(valori.phone.trim())) { errore('phone', T.nonValido); ok = false; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valori.email.trim())) { errore('email', T.nonValido); ok = false; }
+    if (!valori.orario) { errore('orario', T.obbligatorio); ok = false; }
     if (!valori.messaggio.trim()) { errore('messaggio', T.obbligatorio); ok = false; }
     if (!ok) return;
     var trappola = form.querySelector('[name=website]').value || form.querySelector('[name=company]').value;
@@ -255,6 +291,8 @@
       full_name: valori.full_name.trim(),
       phone: (iti && window.intlTelInputUtils) ? iti.getNumber() : valori.phone.trim(),
       email: valori.email.trim(),
+      orario: valori.orario,
+      consenso: privacy ? 'Sì' : 'No',
       messaggio: valori.messaggio.trim()
     };
     mostraProgresso();
@@ -287,7 +325,7 @@
     // Se sito.js non si è caricato, la mail parte lo stesso, senza la parte «da dove».
     var da = window.SITO.provenienza ? window.SITO.provenienza() : '';
     if (da) da = (da.indexOf('Diretto') === 0 ? ', ' : ', da ') + da;
-    var params = { full_name: d.full_name, phone: d.phone, email: d.email, pagina: 'Fumetto WhatsApp' + da + '. Messaggio: ' + d.messaggio, orario: 'non chiesto (fumetto WhatsApp)', consenso: '' };
+    var params = { full_name: d.full_name, phone: d.phone, email: d.email, pagina: 'Fumetto WhatsApp' + da + '. Messaggio: ' + d.messaggio, orario: d.orario, consenso: d.consenso };
     return fetch('https://api.emailjs.com/api/v1.0/email/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -303,7 +341,7 @@
     vista.innerHTML = '';
     var pr = el('div', 'progresso');
     var b = el('div', 'bolla-inviata');
-    [valori.full_name, valori.phone, valori.email, valori.messaggio].forEach(function (v) { if (v.trim()) b.appendChild(el('div', null, v.trim())); });
+    [valori.full_name, valori.phone, valori.email, valori.orario, valori.messaggio].forEach(function (v) { if (v.trim()) b.appendChild(el('div', null, v.trim())); });
     pr.appendChild(b);
     var s = el('div', 'stato-invio'); s.appendChild(el('div', 'rotella')); pr.appendChild(s);
     vista.appendChild(pr);
